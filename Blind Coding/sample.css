@@ -1,0 +1,354 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Rajdhani:wght@500;700&display=swap');
+
+:root {
+  --primary: #00f2ff;
+  /* Cyan Neon */
+  --secondary: #bd00ff;
+  /* Purple Neon */
+  --accent: #2d55ff;
+  /* Deep Blue */
+  --bg-dark: #050510;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --text-main: #ffffff;
+  --text-muted: #a0a0c0;
+  --terminal-bg: rgba(0, 0, 0, 0.6);
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(45, 85, 255, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(189, 0, 255, 0.2) 0%, transparent 40%);
+}
+
+.bg-grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  transform: perspective(500px) rotateX(60deg) translateY(-100px) translateZ(-200px);
+  animation: gridMove 20s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+@keyframes gridMove {
+  0% {
+    transform: perspective(500px) rotateX(60deg) translateY(0) translateZ(-200px);
+  }
+
+  100% {
+    transform: perspective(500px) rotateX(60deg) translateY(50px) translateZ(-200px);
+  }
+}
+
+/* Header */
+header {
+  width: 100%;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo-img img {
+  height: 50px;
+  filter: drop-shadow(0 0 5px var(--primary));
+}
+
+.timer {
+  font-family: 'Rajdhani', monospace;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-shadow: 0 0 15px var(--primary);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 0.5rem 1.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+}
+
+/* Profile */
+.profile {
+  position: relative;
+  cursor: pointer;
+}
+
+.Profile-img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  transition: all 0.3s;
+}
+
+.Profile-img:hover {
+  box-shadow: 0 0 15px var(--primary);
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: 60px;
+  background: #1a1a2e;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 15px;
+  min-width: 200px;
+  display: none;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.dropdown-menu.show {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Game Container */
+.container {
+  display: flex;
+  flex-direction: row;
+  /* Parallel layout */
+  width: 95%;
+  max-width: 1400px;
+  /* Increased max width for side-by-side */
+  margin-top: 2rem;
+  gap: 2rem;
+  align-items: stretch;
+  /* Match heights */
+}
+
+/* Responsive: Stack on mobile */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+}
+
+h2 {
+  font-family: 'Rajdhani', sans-serif;
+  color: var(--secondary);
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Code Display (Target) */
+.code-display {
+  flex: 1;
+  /* Take equal space */
+  display: flex;
+  flex-direction: column;
+  background: var(--terminal-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  padding: 1.5rem;
+  backdrop-filter: blur(10px);
+}
+
+#targetCode {
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #a0a0c0;
+  white-space: pre-wrap;
+  user-select: none;
+  /* Prevent cheating via copy-paste */
+  pointer-events: none;
+  transition: filter 0.5s;
+  min-height: 400px;
+  /* Taller for parallel view */
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* Code Input */
+.code-input {
+  flex: 1;
+  /* Take equal space */
+  display: flex;
+  flex-direction: column;
+}
+
+.code-input textarea {
+  width: 100%;
+  flex: 1;
+  /* Fill remaining height */
+  min-height: 400px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  padding: 1.5rem;
+  color: var(--success);
+  font-family: 'Courier New', monospace;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  resize: none;
+  /* No resize needed in flex */
+  outline: none;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.code-input textarea:focus {
+  border-color: var(--success);
+  box-shadow: 0 0 15px rgba(0, 255, 157, 0.1), inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Blind Mode - Text behaves normally but visible? 
+   Wait, is "Blind Typing" supposed to be invisible text?
+   If so, color: transparent.
+*/
+.blind-mode {
+  -webkit-text-security: disc;
+  caret-color: var(--success);
+  /* Keep cursor visible */
+}
+
+/* Buttons */
+button {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.start-btn {
+  background: linear-gradient(45deg, var(--primary), var(--accent));
+  color: #000;
+  padding: 0.8rem 2rem;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.start-btn:hover {
+  box-shadow: 0 0 20px var(--primary);
+  transform: scale(1.05);
+}
+
+/* Submit Button Container */
+.submit-container {
+  width: 95%;
+  max-width: 1400px;
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+#submitBtn {
+  background: linear-gradient(45deg, var(--secondary), var(--error));
+  color: white;
+  width: 100%;
+  /* Fill container */
+  padding: 1rem;
+  /* Reduced from 1.5rem */
+  font-size: 1.2rem;
+  /* Reduced from 1.8rem */
+  font-weight: 700;
+  margin: 1rem 0 2rem 0;
+  /* Reduced margins */
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 8px;
+}
+
+#submitBtn:hover {
+  box-shadow: 0 0 30px var(--secondary);
+  transform: translateY(-5px);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Modal Styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: var(--terminal-bg);
+  border: 1px solid var(--primary);
+  border-radius: 15px;
+  padding: 2rem;
+  text-align: center;
+  box-shadow: 0 0 30px var(--primary);
+  max-width: 500px;
+  width: 90%;
+  animation: fadeIn 0.5s ease;
+}
+
+.modal-content h2 {
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+
+.modal-content p {
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.primary-btn {
+  background: linear-gradient(45deg, var(--primary), var(--accent));
+  color: #000;
+  padding: 0.8rem 2rem;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+
+.primary-btn:hover {
+  box-shadow: 0 0 20px var(--primary);
+  transform: scale(1.05);
+}

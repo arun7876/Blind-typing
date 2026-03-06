@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blind Typing - TECH BLAZE</title>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Rajdhani:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="sample.css" />
+</head>
+
+<body>
+  <div class="bg-grid"></div>
+  <header>
+    <div class="logo-img"><img src="230405561.png" alt=""></div>
+    <div class="start-container">
+      <button class="start-btn"><span class="material-symbols-outlined">start</span></button>
+    </div>
+    <div class="timer" id="timer">00:00</div>
+    <div class="profile">
+      <img src="user.png" alt="User" class="Profile-img" id="profileBtn">
+      <div class="dropdown-menu" id="dropdownMenu">
+        <p id="Name" style="font-weight: bold; margin-bottom: 5px;">Name: <span id="username">Guest</span></p>
+        <p id="Email" style="font-size: 0.9em; color: #ccc;">Email: <span id="useremail"></span></p>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="code-display">
+      <h2>Target Code</h2>
+      <div id="targetCode">
+        <p id="targetCodeText"></p>
+      </div>
+    </div>
+    <div class="code-input">
+      <h2>Your Code (Blind Typing)</h2>
+      <textarea id="userInput" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="submit-container">
+    <button id="submitBtn">Submit</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="main.js"></script>
+  <script type="module">
+    // Simple UI logic for profile dropdown
+    const profileBtn = document.getElementById('profileBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu'); // Fixed ID
+    const useremail = document.getElementById('useremail');
+    const username = document.getElementById('username');
+
+    // Load user from session
+    const storedEmail = sessionStorage.getItem("userEmail") || "Guest";
+    const storedName = sessionStorage.getItem("userName") || "Player";
+
+    useremail.textContent = storedEmail;
+    username.textContent = storedName;
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!dropdownMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+        dropdownMenu.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+
+</html>

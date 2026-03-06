@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Game Admin Panel - Blind Typing</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: #121212;
+            color: #ecf0f1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            height: auto;
+            min-height: 100vh;
+        }
+
+        .panel {
+            background: #1e1e1e;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+        }
+
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .round-card {
+            background: #2d2d2d;
+            border: 1px solid #444;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            border-left: 5px solid #555;
+        }
+
+        .round-card.active-round {
+            border-left: 5px solid #2ecc71;
+            background: #253325;
+        }
+
+        .round-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.85em;
+            color: #aaa;
+            min-width: 120px;
+            border-right: 1px solid #444;
+            padding-right: 15px;
+        }
+
+        .round-text {
+            font-size: 1em;
+            line-height: 1.4;
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            white-space: pre-wrap;
+            flex: 1;
+            color: #ecf0f1;
+        }
+
+        .round-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 0;
+            min-width: max-content;
+        }
+
+        .btn-start {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        .btn-stop {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-edit {
+            background: #f39c12;
+            color: #222;
+        }
+
+        .btn-delete {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            background: #111;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 10px;
+            font-family: inherit;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: #2d2d2d;
+            border: 1px solid #444;
+            color: #fff;
+            border-radius: 6px;
+        }
+
+        /* Leaderboard Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+
+        th {
+            background: #252525;
+            color: #aaa;
+        }
+
+        tr:hover {
+            background: #2a2a2a;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            background: #333;
+            color: #aaa;
+        }
+
+        .tab-btn.active {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .danger-zone {
+            border: 1px solid #c0392b;
+            padding: 20px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login Overlay -->
+    <div id="loginOverlay"
+        style="position:fixed; top:0; left:0; width:100%; height:100%; background:#000; z-index:9999; display:flex; justify-content:center; align-items:center;">
+        <div style="background:#1e1e1e; padding:40px; border-radius:12px; width:350px; border:1px solid #333;">
+            <h2 style="margin-top:0; text-align:center;">🔐 Admin Access</h2>
+            <p id="loginMsg" style="color:#888; text-align:center; margin-bottom: 20px;">Sign in with Supabase Auth</p>
+            <form id="loginForm">
+                <input type="email" id="adminEmail" placeholder="Email" required
+                    style="width:100%; padding:12px; margin-bottom:10px; background:#2d2d2d; color:white; border:1px solid #444; border-radius:6px;">
+                <input type="password" id="adminPassword" placeholder="Password" required
+                    style="width:100%; padding:12px; margin-bottom:20px; background:#2d2d2d; color:white; border:1px solid #444; border-radius:6px;">
+                <button type="submit" id="loginBtn" style="width:100%; background:#3498db; color:white;">Sign In</button>
+                <button type="button" onclick="window.location.href='index.html'" style="width:100%; background:#444; color:#aaa; margin-top:10px;">Back to Game</button>
+            </form>
+            <p id="loginError" style="color:#e74c3c; margin-top:15px; text-align:center;"></p>
+        </div>
+    </div>
+
+    <div style="width:100%; max-width:900px; display:flex; justify-content:space-between; align-items:center;">
+        <h1>🕹️ Game Admin Control</h1>
+        <button id="logoutBtn" style="background:#444; color:#aaa; font-size:0.8em;">Sign Out</button>
+    </div>
+
+    <!-- Active Days Panel -->
+    <div class="panel" id="mainPanel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2>Active Days (Rounds)</h2>
+            <button onclick="fetchRounds()" style="background:#555; font-size:0.8em;">↻ Refresh</button>
+        </div>
+
+        <div id="roundsList">Loading days...</div>
+
+        <br>
+        <div style="border-top: 1px solid #444; padding-top: 20px;">
+            <h3>Create New Day</h3>
+            <div style="display:flex; gap:15px;">
+                <div style="flex:1;">
+                    <label style="color:#aaa; display:block; margin-bottom:5px;">Target Text</label>
+                    <textarea id="newRoundText" placeholder="Paste code/text here..."></textarea>
+                </div>
+                <div style="width:150px;">
+                    <label style="color:#aaa; display:block; margin-bottom:5px;">Duration (sec)</label>
+                    <input type="number" id="newRoundDuration" value="60" min="10" max="600"
+                        style="width:100%; padding:10px; background:#111; border:1px solid #555; color:fff; border-radius:6px;">
+                </div>
+            </div>
+            <br>
+            <button id="createRoundBtn" style="background:#3498db; color:white; width:100%;">+ Create Day</button>
+        </div>
+    </div>
+
+    <!-- Leaderboard Panel -->
+    <div class="panel" id="leaderboardPanel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Admin Leaderboard (Moderation)</h2>
+            <button onclick="fetchLeaderboard()" style="background:#555; font-size:0.8em;">↻ Refresh Scores</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabDay">Day Wise</button>
+            <button class="tab-btn" id="tabOverall">Overall</button>
+            <select id="leaderboardRoundSelect"
+                style="padding:8px; background:#222; color:#fff; border:1px solid #555; border-radius:4px;">
+                <!-- Filled via JS -->
+            </select>
+        </div>
+
+        <table id="scoresTable">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Email</th>
+                    <th>Name</th>
+                    <th>Score</th>
+                    <th>Acc</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="scoresBody">
+                <!-- Scores -->
+            </tbody>
+        </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module">
+        import { supabase } from './supabaseClient.js';
+
+        // Elements
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const mainPanel = document.getElementById('mainPanel');
+        const leaderboardPanel = document.getElementById('leaderboardPanel');
+
+        const roundsList = document.getElementById('roundsList');
+        const newRoundText = document.getElementById('newRoundText');
+        const newRoundDuration = document.getElementById('newRoundDuration');
+        const createRoundBtn = document.getElementById('createRoundBtn');
+
+        const scoresBody = document.getElementById('scoresBody');
+        const lbRoundSelect = document.getElementById('leaderboardRoundSelect');
+        const tabDay = document.getElementById('tabDay');
+        const tabOverall = document.getElementById('tabOverall');
+
+        let leaderboardMode = 'day'; // 'day' or 'overall'
+        let cachedRounds = [];
+
+        // --- AUTHENTICATION ---
+        async function checkSession() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                showApp();
+            } else {
+                showLogin();
+            }
+        }
+
+        function showApp() {
+            loginOverlay.style.display = 'none';
+            mainPanel.style.display = 'block';
+            leaderboardPanel.style.display = 'block';
+            fetchRounds();
+        }
+
+        function showLogin() {
+            loginOverlay.style.display = 'flex';
+            mainPanel.style.display = 'none';
+            leaderboardPanel.style.display = 'none';
+        }
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            loginError.innerText = "Signing in...";
+
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                loginError.innerText = error.message;
+            } else {
+                checkSession();
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await supabase.auth.signOut();
+            window.location.reload();
+        });
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'SIGNED_IN') showApp();
+            if (event === 'SIGNED_OUT') showLogin();
+        });
+
+        // --- ROUNDS MANAGEMENT ---
+        async function fetchRounds() {
+            roundsList.innerHTML = "Loading...";
+            const { data, error } = await supabase
+                .from('rounds')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                roundsList.innerHTML = `<div style="color:red">Error: ${error.message}</div>`;
+                return;
+            }
+
+            cachedRounds = data || [];
+            renderRounds(cachedRounds);
+            updateLeaderboardSelect(cachedRounds);
+            // Also fetch leaderboard initially
+            fetchLeaderboard();
+        }
+
+        function renderRounds(rounds) {
+            if (!rounds.length) {
+                roundsList.innerHTML = "No days created yet.";
+                return;
+            }
+
+            let html = '';
+            rounds.forEach((r, idx) => {
+                const dayLabel = `Day ${r.id}`; // using ID as Day number roughly? Or just index? ID is stable.
+                const safeText = r.target_text.replace(/"/g, '&quot;');
+
+                html += `
+                <div class="round-card ${r.is_active ? 'active-round' : ''}">
+                    <div class="round-info">
+                        <strong style="font-size:1.2em; color:#fff;">${dayLabel}</strong>
+                        <span>ID: ${r.id}</span>
+                        <span>⏱ ${r.duration || 60}s</span>
+                    </div>
+                    
+                    <div class="round-text">${r.target_text.substring(0, 100)}${r.target_text.length > 100 ? '...' : ''}</div>
+                    
+                    <div class="round-actions">
+                        ${r.is_active
+                        ? `<button class="btn-stop" onclick="toggleActive(${r.id}, false)">⏹ Stop</button>`
+                        : `<button class="btn-start" onclick="toggleActive(${r.id}, true)">▶ Start</button>`
+                    }
+                        <button class="btn-delete" onclick="deleteRound(${r.id})">🗑</button>
+                    </div>
+                </div>
+                `;
+            });
+            roundsList.innerHTML = html;
+        }
+
+        window.toggleActive = async (id, isActive) => {
+            const { error } = await supabase.from('rounds').update({ is_active: isActive }).eq('id', id);
+            if (error) alert(error.message);
+            fetchRounds();
+        };
+
+        window.deleteRound = async (id) => {
+            if (!confirm("Delete this day? Scores associated might remain orphaned.")) return;
+            const { error } = await supabase.from('rounds').delete().eq('id', id);
+            if (error) alert(error.message);
+            fetchRounds();
+        }
+
+        createRoundBtn.addEventListener('click', async () => {
+            const text = newRoundText.value;
+            const duration = parseInt(newRoundDuration.value) || 60;
+            if (!text) return;
+
+            const { error } = await supabase.from('rounds').insert([{ target_text: text, duration: duration }]);
+            if (error) alert(error.message);
+            else {
+                newRoundText.value = '';
+                fetchRounds();
+            }
+        });
+
+        // --- LEADERBOARD LOGIC ---
+
+        function updateLeaderboardSelect(rounds) {
+            lbRoundSelect.innerHTML = rounds.map(r => `<option value="${r.id}">Day ${r.id}</option>`).join('');
+            // Trigger fetch?
+        }
+
+        window.fetchLeaderboard = async () => {
+            scoresBody.innerHTML = '<tr><td colspan="7">Loading scores...</td></tr>';
+
+            let query = supabase.from('scores').select('*');
+
+            if (leaderboardMode === 'day') {
+                const roundId = lbRoundSelect.value;
+                if (!roundId) {
+                    scoresBody.innerHTML = '<tr><td colspan="7">No day selected.</td></tr>';
+                    return;
+                }
+                query = query.eq('round_id', roundId).order('score', { ascending: false });
+            } else {
+                // Overall logic handled on client side mostly for aggregation or raw fetch
+                // Let's fetch all then aggregate
+            }
+
+            const { data, error } = await query;
+
+            if (error) {
+                scoresBody.innerHTML = `<tr><td colspan="7" style="color:red">${error.message}</td></tr>`;
+                return;
+            }
+
+            if (leaderboardMode === 'day') {
+                renderScores(data);
+            } else {
+                const aggregated = aggregateScores(data);
+                renderScores(aggregated);
+            }
+        }
+
+        function aggregateScores(allScores) {
+            const players = {};
+            // Simple sum aggregation
+            allScores.forEach(entry => {
+                const key = entry.player_email;
+                if (!players[key]) {
+                    players[key] = {
+                        player_name: entry.player_name,
+                        player_email: entry.player_email,
+                        score: 0,
+                        accuracy: 0,
+                        time_taken: 0,
+                        count: 0,
+                        id: 'AGG' // Virtual ID
+                    };
+                }
+                players[key].score += entry.score;
+                players[key].accuracy += entry.accuracy;
+                players[key].time_taken += entry.time_taken;
+                players[key].count += 1;
+            });
+
+            return Object.values(players).map(p => ({
+                ...p,
+                accuracy: Math.round(p.accuracy / p.count)
+            })).sort((a, b) => b.score - a.score);
+        }
+
+        function renderScores(scores) {
+            if (!scores.length) {
+                scoresBody.innerHTML = '<tr><td colspan="7">No scores found.</td></tr>';
+                return;
+            }
+
+            scoresBody.innerHTML = scores.map((s, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${s.player_email}</td>
+                    <td>${s.player_name}</td>
+                    <td>${s.score}</td>
+                    <td>${s.accuracy}%</td>
+                    <td>${Number(s.time_taken).toFixed(1)}s</td>
+                    <td>
+                        ${s.id !== 'AGG' ? `<button onclick="deleteScore('${s.id}')" style="padding:5px; background:#c0392b; font-size:0.8em;">Del</button>` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.deleteScore = async (id) => {
+            if (!confirm("Permanently delete this score?")) return;
+            const { error } = await supabase.from('scores').delete().eq('id', id);
+            if (error) alert(error.message);
+            else fetchLeaderboard();
+        }
+
+        tabDay.addEventListener('click', () => {
+            leaderboardMode = 'day';
+            tabDay.classList.add('active');
+            tabOverall.classList.remove('active');
+            lbRoundSelect.style.display = 'inline-block';
+            fetchLeaderboard();
+        });
+
+        tabOverall.addEventListener('click', () => {
+            leaderboardMode = 'overall';
+            tabOverall.classList.add('active');
+            tabDay.classList.remove('active');
+            lbRoundSelect.style.display = 'none';
+            fetchLeaderboard();
+        });
+
+        lbRoundSelect.addEventListener('change', fetchLeaderboard);
+
+        // Init Check
+        checkSession();
+    </script>
+</body>
+
+</html>

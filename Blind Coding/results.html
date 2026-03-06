@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Live Leaderboard</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Rajdhani:wght@500;700&display=swap" />
+    <link rel="stylesheet" href="style.css"> <!-- Import variables -->
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            text-align: center;
+            background: #050510;
+            color: #fff;
+        }
+
+        .leaderboard-container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: rgba(255, 255, 255, 0.05);
+            /* Glass */
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+            margin-top: 20px;
+        }
+
+        th {
+            font-family: 'Rajdhani', sans-serif;
+            color: #00f2ff;
+            text-transform: uppercase;
+            padding: 15px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        td {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+
+        tr td:first-child {
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        tr td:last-child {
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        tr:hover td {
+            background: rgba(45, 85, 255, 0.1);
+            border-color: #2d55ff;
+            transform: scale(1.01);
+        }
+
+        .rank-1 {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+            font-size: 1.5em;
+        }
+
+        .rank-2 {
+            color: #c0c0c0;
+            text-shadow: 0 0 10px #c0c0c0;
+            font-size: 1.3em;
+        }
+
+        .rank-3 {
+            color: #cd7f32;
+            text-shadow: 0 0 10px #cd7f32;
+            font-size: 1.2em;
+        }
+
+        .start-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: linear-gradient(45deg, #00f2ff, #2d55ff);
+            color: #000;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 50px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.5);
+            transform: translateY(-3px);
+            color: #fff;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: var(--primary);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        select {
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            color: #fff;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid"></div>
+    <div class="leaderboard-container">
+        <div class="leaderboard-container">
+            <h1>🏆 Event Status 🏆</h1>
+
+            <div style="margin-top: 40px; text-align: center;">
+                <h2
+                    style="color: var(--primary); font-family: 'Rajdhani', sans-serif; text-transform: uppercase; margin-bottom: 20px;">
+                    Submissions Received</h2>
+                <p style="color: var(--text-muted); font-size: 1.4rem;">
+                    Winners will be announced in the WhatsApp group on:
+                </p>
+                <h1
+                    style="color: #ffd700; font-size: 4rem; text-shadow: 0 0 20px rgba(255, 215, 0, 0.5); margin: 20px 0;">
+                    27-02-2026
+                </h1>
+                <p style="color: #aaa; margin-top: 20px;">
+                    Stay tuned and keep practicing!
+                </p>
+
+                <a href="https://techblaze26.in/" class="start-btn" style="margin-top: 30px;">Back to Home</a>
+            </div>
+        </div>
+
+        <!-- No Supabase Script needed here anymore since we don't fetch data -->
+</body>
+
+</html>
